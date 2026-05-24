@@ -1,0 +1,1960 @@
+# 模拟静电场控制系统 (Electrostatic Field Simulation Control System)
+
+## 📋 项目概述
+
+这是一个基于 **C# WinForms** 开发的 **GRBL 控制软件**，用于控制和管理 CNC 机床进行静电场模拟实验。该项目是地球物理实验平台的核心软件组件，能够通过串口与 GRBL 硬件控制器通信，实现精确的运动控制和数据采集。
+
+**项目名称**：地大实验模拟静电场  
+**版本**：1.2  
+**目标框架**：.NET Framework 4.8  
+**开发语言**：C#
+
+---
+
+## 🗂️ 文件夹结构详解
+
+```
+模拟静电场1.2/
+├── grbloxy_1.2/              # 主项目文件夹
+│   ├── 源代码文件
+│   ├── 配置文件
+│   ├── 编译输出
+│   └── 依赖包
+```
+
+---
+
+## 📁 核心文件说明
+
+### 🔧 **程序入口与主界面**
+
+| 文件 | 类型 | 功能描述 |
+|------|------|--------|
+| **Program.cs** | C# | 应用程序入口点。初始化 Windows Forms 应用启动 |
+| **Form1.cs** | C# | 主窗体。包含UI控制、事件处理、串口通信逻辑 |
+| **Form1.Designer.cs** | C# | Windows Forms 设计器生成文件，定义UI布局和控件 |
+| **Form1.resx** | XML | 窗体资源文件，存储图片、字符串、其他资源 |
+
+### 🔌 **串口通信模块**
+
+| 文件 | 类型 | 功能描述 |
+|------|------|--------|
+| **Serial_Commands.cs** | C# | 串口命令处理器。负责发送和接收串口指令，数据编码转换 |
+| **receive_controller.cs** | C# | 串口数据接收控制器。处理`SerialDataHandler`类，实现数据监听和缓冲管理 |
+| **control.cs** | C# | 控制器核心模块。包含`Port_DataReceived`事件处理，数据解析和处理逻辑 |
+
+**关键功能**：
+- ✅ 支持多种数据编码格式（ASCII、UTF-8、GB2312、GBK）
+- ✅ 支持多种显示模式（文本、十六进制、二进制）
+- ✅ 线程安全的数据缓冲
+- ✅ 自动数据行分割和解析
+
+### 🎮 **GRBL 控制模块**
+
+| 文件 | 类型 | 功能描述 |
+|------|------|--------|
+| **GrblCommands.cs** | C# | GRBL 命令生成器。目前为空壳类，预用于生成和验证 GRBL 指令 |
+| **grbl.cs** | C# | GRBL 通信协议处理。目前为空，预用于 GRBL 特定协议实现 |
+
+### ⚙️ **配置与属性文件**
+
+| 文件 | 类型 | 功能描述 |
+|------|------|--------|
+| **App.config** | XML | 应用配置文件。定义 .NET Framework 版本要求 (v4.8) |
+| **packages.config** | XML | NuGet 包管理配置。列出所有项目依赖的第三方库 |
+| **grbloxy.csproj** | XML | Visual Studio 项目文件。定义编译配置、文件引用、构建选项 |
+| **grbloxy.csproj.user** | XML | 用户相关的项目配置（本地调试设置等） |
+
+### 📦 **项目文件**
+
+| 文件 | 类型 | 功能描述 |
+|------|------|--------|
+| **grbloxy.slnx** | XML | Visual Studio 轻量级解决方案文件 |
+| **grbloxy_TemporaryKey.pfx** | 证书 | 临时数字签名证书（用于应用部署） |
+| **地大.ico** | 图标 | 应用程序图标文件 |
+
+### 🎨 **UI 资源文件**
+
+| 文件 | 类型 | 功能描述 |
+|------|------|--------|
+| **control.resx** | XML | control 控件资源文件 |
+| **Form1.Designer.cs** | C# | 自动生成的UI设计代码 |
+| **Form1.resx** | XML | Form1窗体资源 |
+
+### 📂 **其他重要文件夹**
+
+| 文件夹 | 功能描述 |
+|--------|--------|
+| **bin/** | 编译输出目录 |
+| **bin/Debug/** | Debug 调试版本输出 |
+| **bin/Release/** | Release 发行版本输出 |
+| **bin/Debug/ScanData/** | 扫描数据存储目录 |
+| **obj/** | 编译中间文件目录 |
+| **obj/Debug/TempPE/** | 临时生成文件 |
+| **packages/** | NuGet 第三方库目录 |
+| **Properties/** | 项目属性文件夹 |
+| **.vs/** | Visual Studio 缓存文件夹 |
+
+### 📚 **项目属性文件**
+
+| 文件 | 描述 |
+|------|------|
+| **AssemblyInfo.cs** | 程序集信息（版本、公司名等） |
+| **Resources.Designer.cs** | 资源设计器（自动生成） |
+| **Resources.resx** | 项目全局资源文件 |
+| **Settings.Designer.cs** | 应用设置设计器 |
+| **Settings.settings** | 应用设置配置 |
+| **Class_Save.cs** | 数据保存/序列化相关类 |
+
+---
+
+## 📦 **主要依赖库** (NuGet Packages)
+
+```
+⚡ 核心库
+├── SerialPortStream (v2.1.2)      # 高性能串口通信
+├── Microsoft.Win32.Registry (v4.3.0)
+
+🔧 GRBL 相关
+├── ArduinoUploader (v3.2.0)        # Arduino 程序上传工具
+├── IntelHexFormatReader (v2.2.1)   # Intel HEX 格式读取
+
+🎮 UI 控件
+├── ZenCNC.STEAM (v0.1.7)           # CNC 图形界面组件
+├── ZenCNC.STEAM.WinForm.Control    # Windows Forms 控件库
+
+🛠️ 系统库
+├── System.IO (v4.3.0)
+├── System.Threading (v4.3.0)
+├── System.Runtime (v4.3.0)
+└── ... (其他 System.* 库用于跨平台兼容)
+```
+
+---
+
+## 🏗️ **项目架构**
+
+### **架构设计**
+
+```
+┌─────────────────────────────────────────┐
+│      Windows Forms UI (Form1)            │
+│  ├─ 主窗体                              │
+│  ├─ 编码/显示模式选择                   │
+│  └─ 数据接收/接收显示                   │
+└────────────┬────────────────────────────┘
+             │
+┌────────────▼──────────────────────────┐
+│    串口通信层 (Serial Port Layer)      │
+│  ├─ Serial_Commands.cs (命令发送)     │
+│  ├─ receive_controller.cs (接收控制)  │
+│  └─ control.cs (数据处理)              │
+└────────────┬──────────────────────────┘
+             │
+┌────────────▼──────────────────────────┐
+│     GRBL 控制层 (GRBL Control)         │
+│  ├─ GrblCommands.cs (命令生成)        │
+│  └─ grbl.cs (协议处理)                │
+└────────────┬──────────────────────────┘
+             │
+             ▼
+    ┌─────────────────┐
+    │ GRBL 硬件控制器 │ (通过串口通信)
+    └─────────────────┘
+             │
+             ▼
+     ┌───────────────────┐
+     │ CNC 运动控制系统   │
+     │ (用于静电场模拟)  │
+     └───────────────────┘
+```
+
+---
+
+## ⚙️ **核心功能模块说明**
+
+### 1️⃣ **Form1 - 主用户界面**
+- **三个下拉框**：
+  - ComboBox4：数据编码格式选择（ASCII、UTF-8、GB2312、GBK）
+  - ComboBox5：数据显示模式（文本、十六进制、二进制）
+  - 工作模式选择等
+
+### 2️⃣ **串口数据接收处理 (control.cs)**
+```csharp
+Port_DataReceived() 事件处理流程：
+1. 验证串口状态和可读数据
+2. 读取原始字节数据
+3. 按选定编码格式转换为字符串
+4. 将数据追加到缓冲区
+5. 按 \r\n 或 \n 分割行数据
+6. 触发显示更新
+```
+
+### 3️⃣ **数据处理模块 (receive_controller.cs)**
+- `SerialDataHandler` 类提供：
+  - ✅ 双管道数据存储（原始字节 + 文本）
+  - ✅ 数据包队列管理
+  - ✅ 可配置的缓冲大小限制
+  - ✅ 事件驱动模型
+  - ✅ 线程安全操作
+
+### 4️⃣ **GRBL 命令模块（预留扩展）**
+- `GrblCommands.cs` 和 `grbl.cs` 目前为空壳
+- **预期功能**：
+  - 生成 GRBL 标准指令（$0 参数查询、G-code 发送等）
+  - GRBL 协议解析
+  - 卡盘数据处理
+
+---
+
+## 🏗️ **完整开发教程 - 从零到一**
+
+本章节详细讲解如何从零开始一步步搭建这个 GRBL 控制系统项目。
+
+### **第一阶段：项目规划与环境准备**
+
+#### **1.1 需求分析与设计**
+
+**涉及知识点**：
+- 软件工程基础（需求分析、系统设计）
+- 项目规划能力
+- 技术选型决策
+
+**具体步骤**：
+
+1. **明确项目目标**
+   - 目标：实现一个 CNC 机床控制系统，用于静电场模拟实验
+   - 主要功能：串口通信、GRBL 命令下发、数据采集、数据显示
+   - 用户群体：地球物理实验室研究人员
+
+2. **功能分解**
+   ```
+   功能模块划分：
+   ├── 用户界面模块
+   │   ├── 主窗体 (UI 展示)
+   │   ├── 参数设置面板
+   │   └── 数据显示区域
+   ├── 串口通信模块
+   │   ├── 端口连接/断开
+   │   ├── 数据发送
+   │   └── 数据接收与解析
+   ├── GRBL 控制模块
+   │   ├── 命令生成
+   │   ├── 参数设置
+   │   └── 状态查询
+   └── 数据处理模块
+       ├── 数据缓冲
+       ├── 数据格式转换
+       └── 数据持久化
+   ```
+
+3. **技术栈选型**
+   ```
+   框架层面：
+   ✓ .NET Framework 4.8 (或 .NET 6+)
+     原因：成熟稳定，企业应用广泛，历史兼容性好
+   
+   UI 框架：
+   ✓ Windows Forms (vs WPF)
+     原因：快速开发，学习曲线平缓，适合科研应用
+   
+   串口通信库：
+   ✓ SerialPortStream (高性能)
+   ✓ System.IO.Ports (官方库，但性能一般)
+   
+   其他库：
+   ✓ 日志框架：Log4net 或 Serilog
+   ✓ 数据存储：SQLite 或 CSV 文件
+   ```
+
+#### **1.2 开发环境搭建**
+
+**涉及知识点**：
+- 开发工具安装与配置
+- .NET Framework/SDK 基础
+- VS 项目结构理解
+
+**具体步骤**：
+
+```bash
+# 步骤 1：安装 Visual Studio 2019 或 2022
+下载地址：https://visualstudio.microsoft.com/
+
+安装选项：
+✓ C# 开发工具
+✓ Windows Forms 设计器
+✓ .NET Framework 4.8 SDK
+✓ NuGet 包管理器
+✓ Git 工具
+
+# 步骤 2：创建项目
+在 VS 中：
+新建项目 → C# → Windows Forms App (.NET Framework)
+项目名称：grbloxy
+目标框架：.NET Framework 4.8
+
+# 步骤 3：验证环境
+在包管理器控制台执行：
+dotnet --version          # 检查 .NET 版本
+nuget help                # 检查 NuGet
+```
+
+---
+
+### **第二阶段：项目骨架搭建**
+
+#### **2.1 创建基础项目结构**
+
+**涉及知识点**：
+- 代码组织最佳实践
+- 命名空间设计
+- 项目分层架构
+
+**具体步骤**：
+
+1. **创建文件夹结构**
+   ```
+   grbloxy/
+   ├── Models/              # 数据模型
+   │   ├── SerialSettings.cs
+   │   └── DataPacket.cs
+   ├── Services/            # 业务逻辑
+   │   ├── SerialPortService.cs
+   │   ├── GrblService.cs
+   │   └── DataProcessor.cs
+   ├── UI/                  # 用户界面
+   │   ├── MainForm.cs
+   │   └── SettingsForm.cs
+   ├── Utils/               # 工具类
+   │   ├── Logger.cs
+   │   ├── FileHelper.cs
+   │   └── EncodingConverter.cs
+   ├── Resources/           # 资源文件
+   │   ├── icons/
+   │   └── config/
+   └── bin/                 # 编译输出
+   ```
+
+2. **创建命名空间**
+   ```csharp
+   namespace grbloxy
+   namespace grbloxy.Models
+   namespace grbloxy.Services
+   namespace grbloxy.UI
+   namespace grbloxy.Utils
+   ```
+
+3. **创建项目文件 (.csproj)**
+   ```xml
+   <Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+     <PropertyGroup>
+       <OutputType>WinExe</OutputType>
+       <TargetFramework>net48</TargetFramework>
+       <UseWindowsForms>true</UseWindowsForms>
+       <AssemblyName>grbloxy</AssemblyName>
+       <RootNamespace>grbloxy</RootNamespace>
+     </PropertyGroup>
+   </Project>
+   ```
+
+#### **2.2 创建应用程序入口点**
+
+**涉及知识点**：
+- 程序入口点
+- Windows Forms 应用生命周期
+- 依赖注入（可选）
+
+**具体步骤**：
+
+创建 [Program.cs](Program.cs)：
+```csharp
+using System;
+using System.Windows.Forms;
+
+namespace grbloxy
+{
+    static class Program
+    {
+        [STAThread]  // Single-Threaded Apartment - WinForms 必须
+        static void Main()
+        {
+            Application.EnableVisualStyles();  // 启用视觉样式
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new MainForm());   // 运行主窗体
+        }
+    }
+}
+```
+
+**知识点解释**：
+- `[STAThread]`：Windows Forms 必需，确保单线程环保境
+- `EnableVisualStyles()`：使应用看起来现代化
+- `Application.Run()`：启动事件循环
+
+---
+
+### **第三阶段：用户界面开发**
+
+#### **3.1 设计主窗体**
+
+**涉及知识点**：
+- Windows Forms 控件系统
+- 事件驱动编程
+- UI 响应式设计
+- 数据绑定
+
+**具体步骤**：
+
+1. **使用 Forms Designer 创建 UI**
+   
+   在 VS 中双击 `MainForm.cs`，打开设计器
+   
+   **主要控件**：
+   ```
+   ├── MenuStrip (菜单栏)
+   │   ├── 文件菜单 (新建、打开、保存、退出)
+   │   ├── 设置菜单 (参数设置)
+   │   └── 帮助菜单 (关于、文档)
+   ├── ToolStrip (工具栏)
+   │   ├── 连接/断开按钮
+   │   ├── 启动/停止按钮
+   │   └── 清空按钮
+   ├── GroupBox1 (连接设置组)
+   │   ├── ComboBox (串口选择)
+   │   ├── ComboBox (波特率)
+   │   ├── ComboBox (数据位)
+   │   ├── ComboBox (校验位)
+   │   └── Button (连接)
+   ├── GroupBox2 (编码/显示设置)
+   │   ├── ComboBox (编码格式：ASCII/UTF-8/GB2312/GBK)
+   │   ├── ComboBox (显示模式：文本/十六进制/二进制)
+   │   └── CheckBox (自动换行)
+   ├── RichTextBox (数据显示区)
+   │   └── 用于显示接收到的数据
+   ├── TextBox (命令发送区)
+   │   └── 输入要发送的命令
+   ├── Button (发送按钮)
+   ├── DataGridView (数据表格 - 可选)
+   │   └── 显示结构化数据
+   └── StatusStrip (状态栏)
+       ├── 连接状态指示
+       ├── 波特率显示
+       └── 接收数据量显示
+   ```
+
+2. **编写窗体代码框架**
+   
+   [MainForm.cs](MainForm.cs)：
+   ```csharp
+   using System;
+   using System.Windows.Forms;
+   using System.IO.Ports;
+   
+   namespace grbloxy
+   {
+       public partial class MainForm : Form
+       {
+           private SerialPort _serialPort;
+           
+           public MainForm()
+           {
+               InitializeComponent();
+               InitializeUI();
+           }
+           
+           // 初始化 UI 元素
+           private void InitializeUI()
+           {
+               // 加载串口列表
+               RefreshComPorts();
+               
+               // 设置默认值
+               cmbBaudRate.Items.AddRange(new object[] 
+               { 
+                   9600, 19200, 38400, 57600, 115200 
+               });
+               cmbBaudRate.SelectedIndex = 0;
+               
+               // 设置编码格式
+               cmbEncoding.Items.AddRange(new object[] 
+               { 
+                   "ASCII", "UTF-8", "GB2312", "GBK" 
+               });
+               cmbEncoding.SelectedIndex = 0;
+               
+               // 设置显示模式
+               cmbDisplayMode.Items.AddRange(new object[] 
+               { 
+                   "文本显示", "十六进制显示", "二进制显示" 
+               });
+               cmbDisplayMode.SelectedIndex = 0;
+           }
+           
+           // 刷新串口列表
+           private void RefreshComPorts()
+           {
+               cmbComPort.Items.Clear();
+               string[] ports = SerialPort.GetPortNames();
+               cmbComPort.Items.AddRange(ports);
+               if (cmbComPort.Items.Count > 0)
+               {
+                   cmbComPort.SelectedIndex = 0;
+               }
+           }
+           
+           // 连接按钮事件
+           private void btnConnect_Click(object sender, EventArgs e)
+           {
+               if (_serialPort == null || !_serialPort.IsOpen)
+               {
+                   OpenSerialPort();
+               }
+               else
+               {
+                   CloseSerialPort();
+               }
+           }
+           
+           // 打开串口
+           private void OpenSerialPort()
+           {
+               try
+               {
+                   _serialPort = new SerialPort();
+                   _serialPort.PortName = cmbComPort.SelectedItem.ToString();
+                   _serialPort.BaudRate = (int)cmbBaudRate.SelectedItem;
+                   _serialPort.DataReceived += SerialPort_DataReceived;
+                   _serialPort.Open();
+                   
+                   UpdateStatus("已连接");
+                   btnConnect.Text = "断开连接";
+               }
+               catch (Exception ex)
+               {
+                   MessageBox.Show($"连接失败：{ex.Message}");
+               }
+           }
+           
+           // 关闭串口
+           private void CloseSerialPort()
+           {
+               try
+               {
+                   if (_serialPort != null && _serialPort.IsOpen)
+                   {
+                       _serialPort.Close();
+                       _serialPort.Dispose();
+                   }
+                   UpdateStatus("已断开");
+                   btnConnect.Text = "连接";
+               }
+               catch (Exception ex)
+               {
+                   MessageBox.Show($"断开失败：{ex.Message}");
+               }
+           }
+           
+           // 串口数据接收事件
+           private void SerialPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
+           {
+               // 在 UI 线程中更新控件
+               this.Invoke(new Action(() =>
+               {
+                   try
+                   {
+                       int bytesToRead = _serialPort.BytesToRead;
+                       byte[] buffer = new byte[bytesToRead];
+                       _serialPort.Read(buffer, 0, bytesToRead);
+                       
+                       string data = DisplayData(buffer);
+                       rtbReceiveData.AppendText(data);
+                   }
+                   catch (Exception ex)
+                   {
+                       MessageBox.Show($"数据接收错误：{ex.Message}");
+                   }
+               }));
+           }
+           
+           // 根据显示模式处理数据
+           private string DisplayData(byte[] buffer)
+           {
+               string mode = cmbDisplayMode.SelectedItem.ToString();
+               
+               if (mode == "十六进制显示")
+               {
+                   return BitConverter.ToString(buffer);
+               }
+               else if (mode == "二进制显示")
+               {
+                   return string.Join(" ", 
+                       Array.ConvertAll(buffer, b => Convert.ToString(b, 2).PadLeft(8, '0')));
+               }
+               else // 文本显示
+               {
+                   return Encoding.Default.GetString(buffer);
+               }
+           }
+           
+           // 发送数据
+           private void btnSend_Click(object sender, EventArgs e)
+           {
+               if (_serialPort != null && _serialPort.IsOpen)
+               {
+                   string command = txtCommand.Text;
+                   _serialPort.WriteLine(command);
+                   txtCommand.Clear();
+               }
+           }
+           
+           // 更新状态栏
+           private void UpdateStatus(string status)
+           {
+               toolStripStatusLabel.Text = status;
+           }
+       }
+   }
+   ```
+
+#### **3.2 实现事件处理**
+
+**涉及知识点**：
+- 事件驱动编程模式
+- 委托和事件
+- 异步编程（UI 线程安全）
+
+**具体步骤**：
+
+主要事件处理方法：
+```csharp
+// 1. 窗体加载事件
+private void MainForm_Load(object sender, EventArgs e)
+{
+    InitializeUI();
+    LoadApplicationSettings();  // 加载之前保存的设置
+}
+
+// 2. 窗体关闭事件
+private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+{
+    CloseSerialPort();
+    SaveApplicationSettings();  // 保存当前设置
+}
+
+// 3. 编码格式改变事件
+private void cmbEncoding_SelectedIndexChanged(object sender, EventArgs e)
+{
+    UpdateEncodingFormat();
+}
+
+// 4. 显示模式改变事件
+private void cmbDisplayMode_SelectedIndexChanged(object sender, EventArgs e)
+{
+    ClearDisplayArea();  // 清空显示区重新显示
+}
+
+// 5. 自定义事件 - 数据接收事件
+public event EventHandler<DataReceivedEventArgs> DataReceived;
+
+public class DataReceivedEventArgs : EventArgs
+{
+    public byte[] RawData { get; set; }
+    public string DisplayText { get; set; }
+    public DateTime ReceiveTime { get; set; }
+}
+```
+
+---
+
+### **第四阶段：序列端口通信实现**
+
+#### **4.1 设计串口服务层**
+
+**涉及知识点**：
+- 串口通信原理
+- System.IO.Ports 命名空间
+- 异常处理
+- 资源管理（IDisposable）
+- 线程安全编程
+
+**具体步骤**：
+
+1. **创建数据模型**
+   
+   [Models/SerialSettings.cs](Models/SerialSettings.cs)：
+   ```csharp
+   namespace grbloxy.Models
+   {
+       public class SerialSettings
+       {
+           public string PortName { get; set; }
+           public int BaudRate { get; set; } = 9600;
+           public System.IO.Ports.Parity Parity { get; set; } = Parity.None;
+           public int DataBits { get; set; } = 8;
+           public System.IO.Ports.StopBits StopBits { get; set; } = StopBits.One;
+           public System.Text.Encoding Encoding { get; set; } = Encoding.ASCII;
+           public int ReadTimeout { get; set; } = 1000;
+           public int WriteTimeout { get; set; } = 1000;
+       }
+   }
+   ```
+
+2. **创建串口服务类**
+   
+   [Services/SerialPortService.cs](Services/SerialPortService.cs)：
+   ```csharp
+   using System;
+   using System.IO;
+   using System.IO.Ports;
+   using System.Text;
+   using System.Threading;
+   using System.Collections.Generic;
+   using grbloxy.Models;
+   
+   namespace grbloxy.Services
+   {
+       public class SerialPortService : IDisposable
+       {
+           private SerialPort _port;
+           private readonly object _lockObject = new object();
+           
+           // 事件定义
+           public event EventHandler<DataReceivedEventArgs> DataReceived;
+           public event EventHandler<ErrorEventArgs> ErrorOccurred;
+           
+           // 属性
+           public bool IsOpen => _port?.IsOpen ?? false;
+           public string PortName => _port?.PortName;
+           
+           // 构造函数
+           public SerialPortService()
+           {
+               _port = new SerialPort();
+           }
+           
+           // 打开串口
+           public bool Open(SerialSettings settings)
+           {
+               try
+               {
+                   _port.PortName = settings.PortName;
+                   _port.BaudRate = settings.BaudRate;
+                   _port.Parity = settings.Parity;
+                   _port.DataBits = settings.DataBits;
+                   _port.StopBits = settings.StopBits;
+                   _port.Encoding = settings.Encoding;
+                   _port.ReadTimeout = settings.ReadTimeout;
+                   _port.WriteTimeout = settings.WriteTimeout;
+                   
+                   _port.DataReceived += Port_DataReceived;
+                   _port.ErrorReceived += Port_ErrorReceived;
+                   
+                   _port.Open();
+                   return true;
+               }
+               catch (Exception ex)
+               {
+                   OnErrorOccurred(new ErrorEventArgs(ex));
+                   return false;
+               }
+           }
+           
+           // 关闭串口
+           public void Close()
+           {
+               try
+               {
+                   _port?.DataReceived -= Port_DataReceived;
+                   _port?.ErrorReceived -= Port_ErrorReceived;
+                   _port?.Close();
+               }
+               catch (Exception ex)
+               {
+                   OnErrorOccurred(new ErrorEventArgs(ex));
+               }
+           }
+           
+           // 发送数据
+           public void Send(byte[] data)
+           {
+               lock (_lockObject)
+               {
+                   try
+                   {
+                       if (_port?.IsOpen ?? false)
+                       {
+                           _port.Write(data, 0, data.Length);
+                       }
+                   }
+                   catch (Exception ex)
+                   {
+                       OnErrorOccurred(new ErrorEventArgs(ex));
+                   }
+               }
+           }
+           
+           // 发送字符串
+           public void SendString(string text)
+           {
+               Send(Encoding.ASCII.GetBytes(text));
+           }
+           
+           // 接收事件处理
+           private void Port_DataReceived(object sender, SerialDataReceivedEventArgs e)
+           {
+               try
+               {
+                   int bytesToRead = _port.BytesToRead;
+                   if (bytesToRead > 0)
+                   {
+                       byte[] buffer = new byte[bytesToRead];
+                       _port.Read(buffer, 0, bytesToRead);
+                       
+                       OnDataReceived(new DataReceivedEventArgs 
+                       { 
+                           RawData = buffer,
+                           ReceiveTime = DateTime.Now
+                       });
+                   }
+               }
+               catch (Exception ex)
+               {
+                   OnErrorOccurred(new ErrorEventArgs(ex));
+               }
+           }
+           
+           // 错误事件处理
+           private void Port_ErrorReceived(object sender, SerialErrorReceivedEventArgs e)
+           {
+               OnErrorOccurred(new ErrorEventArgs(
+                   new Exception($"Serial error: {e.EventType}")));
+           }
+           
+           // 触发数据接收事件
+           protected virtual void OnDataReceived(DataReceivedEventArgs e)
+           {
+               DataReceived?.Invoke(this, e);
+           }
+           
+           // 触发错误事件
+           protected virtual void OnErrorOccurred(ErrorEventArgs e)
+           {
+               ErrorOccurred?.Invoke(this, e);
+           }
+           
+           // 资源释放
+           public void Dispose()
+           {
+               Close();
+               _port?.Dispose();
+           }
+       }
+   }
+   ```
+
+3. **自定义事件参数类**
+   
+   ```csharp
+   public class DataReceivedEventArgs : EventArgs
+   {
+       public byte[] RawData { get; set; }
+       public string DisplayText { get; set; }
+       public DateTime ReceiveTime { get; set; }
+   }
+   ```
+
+#### **4.2 数据处理与缓冲**
+
+**涉及知识点**：
+- 缓冲区管理
+- 字符编码转换
+- 字符串处理
+- 内存优化
+
+**具体步骤**：
+
+[Services/DataProcessor.cs](Services/DataProcessor.cs)：
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Linq;
+
+namespace grbloxy.Services
+{
+    public class DataProcessor
+    {
+        private StringBuilder _buffer = new StringBuilder();
+        private readonly int _maxBufferSize = 1024 * 1024; // 1MB
+        
+        // 数据行列表
+        public List<string> Lines { get; private set; } = new List<string>();
+        
+        // 编码方式
+        public Encoding CurrentEncoding { get; set; } = Encoding.ASCII;
+        
+        // 添加原始字节数据
+        public void AddRawData(byte[] data)
+        {
+            try
+            {
+                string text = CurrentEncoding.GetString(data);
+                _buffer.Append(text);
+                
+                // 检查缓冲区大小
+                if (_buffer.Length > _maxBufferSize)
+                {
+                    _buffer.Remove(0, _buffer.Length / 2); // 删除一半
+                }
+                
+                ExtractLines();
+            }
+            catch (Exception ex)
+            {
+                // 编码错误处理
+                SystemError?.Invoke(this, new ErrorEventArgs(ex));
+            }
+        }
+        
+        // 提取完整行数据
+        private void ExtractLines()
+        {
+            string content = _buffer.ToString();
+            string[] parts = content.Split(new[] { "\r\n", "\n", "\r" }, 
+                StringSplitOptions.None);
+            
+            if (parts.Length > 1)
+            {
+                // 最后一项可能不完整
+                Lines.Clear();
+                for (int i = 0; i < parts.Length - 1; i++)
+                {
+                    Lines.Add(parts[i]);
+                }
+                
+                // 保留最后一行未完成的部分
+                _buffer.Clear();
+                _buffer.Append(parts[parts.Length - 1]);
+            }
+        }
+        
+        // 格式化数据显示
+        public string FormatDataForDisplay(byte[] data, string displayMode)
+        {
+            return displayMode switch
+            {
+                "十六进制显示" => FormatAsHex(data),
+                "二进制显示" => FormatAsBinary(data),
+                _ => CurrentEncoding.GetString(data)
+            };
+        }
+        
+        private string FormatAsHex(byte[] data)
+        {
+            return BitConverter.ToString(data).Replace("-", " ");
+        }
+        
+        private string FormatAsBinary(byte[] data)
+        {
+            return string.Join(" ", 
+                data.Select(b => Convert.ToString(b, 2).PadLeft(8, '0')));
+        }
+        
+        // 清空缓冲
+        public void Clear()
+        {
+            _buffer.Clear();
+            Lines.Clear();
+        }
+        
+        public event EventHandler<ErrorEventArgs> SystemError;
+    }
+}
+```
+
+---
+
+### **第五阶段：GRBL 控制模块实现**
+
+#### **5.1 理解 GRBL 协议**
+
+**涉及知识点**：
+- GRBL 固件基础
+- G-code 编程
+- GRBL 实时命令
+- 机器状态查询
+
+**基础知识**：
+```
+GRBL 是一个流行的开源 CNC 控制固件
+
+主要特点：
+✓ 支持标准 G-code
+✓ 实时机器控制
+✓ 状态报告机制
+✓ 错误处理机制
+
+通信协议：
+┌─────────────────────────────────────┐
+│ 主机（PC）      ↔ GRBL 固件        │
+│ 9600/38400 bps   (通常 115200 bps) │
+└─────────────────────────────────────┘
+
+基本命令：
+$xx=value       # 设置参数
+$xx            # 查询参数
+$#            # 查询运行参数
+$$            # 查询所有参数
+?             # 实时查询位置
+!             # 进给保持
+~             # 循环恢复
+G01 X10 Y20   # 直线运动指令
+```
+
+#### **5.2 创建 GRBL 服务类**
+
+**涉及知识点**：
+- GRBL 命令生成
+- 状态解析
+- 参数管理
+
+**具体步骤**：
+
+[Models/GrblState.cs](Models/GrblState.cs)：
+```csharp
+namespace grbloxy.Models
+{
+    public class GrblState
+    {
+        public string State { get; set; }           // Idle/Run/Hold/Alarm
+        public double PositionX { get; set; }
+        public double PositionY { get; set; }
+        public double PositionZ { get; set; }
+        public int FeedRate { get; set; }
+        public int SpindleSpeed { get; set; }
+        public Dictionary<int, double> Parameters { get; set; }
+    }
+}
+```
+
+[Services/GrblService.cs](Services/GrblService.cs)：
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using grbloxy.Models;
+
+namespace grbloxy.Services
+{
+    public class GrblService
+    {
+        private SerialPortService _serial;
+        public GrblState CurrentState { get; private set; } = new GrblState();
+        
+        public GrblService(SerialPortService serial)
+        {
+            _serial = serial;
+            _serial.DataReceived += Serial_DataReceived;
+        }
+        
+        // 1. 查询所有参数
+        public void QueryAllParameters()
+        {
+            _serial.SendString("$$\n");
+        }
+        
+        // 2. 设置单个参数
+        public void SetParameter(int paramNumber, double value)
+        {
+            _serial.SendString($"${paramNumber}={value}\n");
+        }
+        
+        // 3. 实时查询位置
+        public void QueryPosition()
+        {
+            _serial.SendString("?\n");
+        }
+        
+        // 4. 发送 G-code 命令
+        public void SendGCode(string gcode)
+        {
+            _serial.SendString($"{gcode}\n");
+        }
+        
+        // 5. 进给保持
+        public void FeedHold()
+        {
+            _serial.SendString("!\n");
+        }
+        
+        // 6. 循环恢复
+        public void CycleResume()
+        {
+            _serial.SendString("~\n");
+        }
+        
+        // 7. 软复位
+        public void SoftReset()
+        {
+            _serial.SendString("\x18"); // Ctrl-X
+        }
+        
+        // 8. 解析状态响应
+        private void Serial_DataReceived(object sender, DataReceivedEventArgs e)
+        {
+            string data = System.Text.Encoding.ASCII.GetString(e.RawData);
+            ParseResponse(data);
+        }
+        
+        // 9. 响应解析
+        private void ParseResponse(string response)
+        {
+            // 解析位置信息：<Idle|MPos:0.000,0.000,0.000|FS:0,0|Pn:PH>
+            var match = Regex.Match(response, @"<(\w+)\|MPos:([\d\.,]+)");
+            if (match.Success)
+            {
+                CurrentState.State = match.Groups[1].Value;
+                var positions = match.Groups[2].Value.Split(',');
+                if (positions.Length >= 3)
+                {
+                    double.TryParse(positions[0], out double x);
+                    double.TryParse(positions[1], out double y);
+                    double.TryParse(positions[2], out double z);
+                    
+                    CurrentState.PositionX = x;
+                    CurrentState.PositionY = y;
+                    CurrentState.PositionZ = z;
+                }
+            }
+        }
+    }
+}
+```
+
+---
+
+### **第六阶段：集成与测试**
+
+#### **6.1 集成各模块**
+
+**涉及知识点**：
+- 依赖注入模式
+- 模块协作
+- 整体工作流
+
+**具体步骤**：
+
+在 MainForm 中整合所有服务：
+```csharp
+public partial class MainForm : Form
+{
+    private SerialPortService _serialService;
+    private DataProcessor _dataProcessor;
+    private GrblService _grblService;
+    
+    public MainForm()
+    {
+        InitializeComponent();
+        InitializeServices();
+    }
+    
+    private void InitializeServices()
+    {
+        // 创建服务实例
+        _serialService = new SerialPortService();
+        _dataProcessor = new DataProcessor();
+        _grblService = new GrblService(_serialService);
+        
+        // 订阅事件
+        _serialService.DataReceived += SerialService_DataReceived;
+        _serialService.ErrorOccurred += SerialService_ErrorOccurred;
+    }
+    
+    private void SerialService_DataReceived(object sender, DataReceivedEventArgs e)
+    {
+        _dataProcessor.AddRawData(e.RawData);
+        
+        // 更新 UI
+        this.Invoke(new Action(() =>
+        {
+            foreach (var line in _dataProcessor.Lines)
+            {
+                rtbReceiveData.AppendText(line + Environment.NewLine);
+            }
+            _dataProcessor.Lines.Clear();
+        }));
+    }
+}
+```
+
+#### **6.2 测试阶段**
+
+**涉及知识点**：
+- 单元测试
+- 集成测试
+- 手动测试
+- 调试技巧
+
+**具体步骤**：
+
+1. **本地测试**（无硬件）
+   ```csharp
+   // 模拟串口数据
+   byte[] testData = Encoding.ASCII.GetBytes("test message\r\n");
+   _dataProcessor.AddRawData(testData);
+   ```
+
+2. **与虚拟串口工具测试**
+   - 使用 COM0COM (虚拟串口对)
+   - 使用 SerialPort Monitor
+
+3. **与实际硬件测试**
+   - 连接真实 GRBL 控制器
+   - 验证命令响应
+   - 测试边界情况
+
+4. **设置调试断点**
+   ```csharp
+   // 在关键位置设置断点
+   private void Port_DataReceived()
+   {
+       // 设置断点，检查接收到的数据
+       System.Diagnostics.Debugger.Break();
+   }
+   ```
+
+---
+
+### **第七阶段：部署与优化**
+
+#### **7.1 修改配置文件**
+
+**App.config**：
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<configuration>
+    <startup>
+        <supportedRuntime version="v4.0" 
+            sku=".NETFramework,Version=v4.8" />
+    </startup>
+    
+    <!-- 应用设置 -->
+    <appSettings>
+        <add key="DefaultBaudRate" value="115200"/>
+        <add key="DefaultEncoding" value="UTF-8"/>
+        <add key="MaxBufferSize" value="1048576"/>
+    </appSettings>
+</configuration>
+```
+
+#### **7.2 发布程序**
+
+**步骤**：
+```bash
+# 1. 在 VS 中清理所有输出
+Ctrl+Shift+B → Clean Solution
+
+# 2. 构建 Release 版本
+Ctrl+Shift+B → Build Solution (Release)
+
+# 3. 发布
+构建 → 发布 grbloxy
+
+# 4. 生成安装程序（可选）
+使用 WiX Toolset 或 InstallShield
+```
+
+#### **7.3 性能优化**
+
+**主要优化点**：
+- ✅ 异步 I/O 操作
+- ✅ 缓冲区大小优化
+- ✅ 线程池配置
+- ✅ 内存泄漏检查
+
+---
+
+### **第八阶段：文档与交付**
+
+#### **8.1 创建文档**
+
+**需要文档**：
+```
+📄 用户手册
+├── 安装指南
+├── 快速开始
+├── 功能说明
+└── 故障排查
+
+📄 开发者文档
+├── 架构设计
+├── API 文档
+├── 编码规范
+└── 扩展指南
+```
+
+#### **8.2 版本管理**
+
+**使用 Git**：
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git tag -a v1.0 -m "Release v1.0"
+```
+
+---
+
+## 🎓 **开发中的关键知识点汇总**
+
+### **C# 基础知识**
+- ✓ 命名空间和类的组织
+- ✓ 事件和委托
+- ✓ 异常处理
+- ✓ IDisposable 模式
+
+### **Windows Forms 开发**
+- ✓ 事件驱动编程
+- ✓ 控件和布局
+- ✓ 数据绑定
+- ✓ 线程安全（InvokeRequired）
+
+### **串口通信**
+- ✓ 串口参数配置
+- ✓ 数据接收与发送
+- ✓ 波特率、奇偶校验等
+- ✓ 编码格式转换
+
+### **GRBL 控制**
+- ✓ G-code 指令格式
+- ✓ GRBL 状态机
+- ✓ 实时命令
+- ✓ 参数查询和设置
+
+### **软件工程**
+- ✓ 分层架构设计
+- ✓ 依赖注入模式
+- ✓ 代码规范
+- ✓ 版本管理
+
+---
+
+## 💡 **快速参考**
+
+### **项目结构速查表**
+
+| 概念 | 说明 | 对应文件 |
+|------|------|--------|
+| **应用入口** | 程序启动点 | Program.cs |
+| **主界面** | 用户交互界面 | Form1.cs / MainForm.cs |
+| **串口通信** | 与硬件通信 | Serial_Commands.cs |
+| **数据处理** | 数据解析和转换 | control.cs / DataProcessor |
+| **GRBL 控制** | 运动控制 | GrblCommands.cs |
+
+### **常用快捷键**
+
+| 快捷键 | 功能 |
+|--------|------|
+| F5 | 调试运行 |
+| Ctrl+F5 | 不调试运行 |
+| Ctrl+Shift+B | 编译项目 |
+| Ctrl+D | 删除行 |
+| Ctrl+K, Ctrl+D | 格式化代码 |
+| F12 | 转到定义 |
+| Ctrl+F | 查找 |
+| Ctrl+H | 查找和替换 |
+
+### **NuGet 命令速查**
+
+```powershell
+# 安装包
+Install-Package Package.Name
+
+# 卸载包
+Uninstall-Package Package.Name
+
+# 更新包
+Update-Package Package.Name
+
+# 列出已安装的包
+Get-Package
+```
+
+---
+
+## ❓ **常见问题（FAQ）**
+
+### **Q1: 编译时出现"找不到类型或命名空间"错误**
+
+**原因**：缺少 using 语句或类定义不完整
+
+**解决方案**：
+```csharp
+// 添加必要的 using 语句
+using System;
+using System.IO.Ports;
+using System.Windows.Forms;
+```
+
+### **Q2: 串口连接失败，提示"端口已被占用"**
+
+**原因**：串口被其他程序占用或上次未正确关闭
+
+**解决方案**：
+```csharp
+// 确保正确关闭串口
+if (serialPort != null && serialPort.IsOpen)
+{
+    serialPort.Close();
+    serialPort.Dispose();
+}
+
+// 使用 using 语句自动释放
+using (SerialPort port = new SerialPort("COM1"))
+{
+    port.Open();
+    // ... 使用串口
+} // 自动关闭和释放
+```
+
+### **Q3: 接收到的数据显示为乱码**
+
+**原因**：编码格式不匹配
+
+**解决方案**：
+```csharp
+// 尝试不同的编码格式
+Encoding[] encodings = {
+    Encoding.ASCII,
+    Encoding.UTF8,
+    Encoding.GetEncoding("GB2312"),
+    Encoding.GetEncoding("GBK")
+};
+
+foreach (var encoding in encodings)
+{
+    string text = encoding.GetString(buffer);
+    // 检查是否可读
+}
+```
+
+### **Q4: UI 界面卡顿，需要在后台处理数据**
+
+**原因**：数据处理在 UI 线程上阻塞
+
+**解决方案**：
+```csharp
+// 使用异步操作
+private async void ProcessDataAsync(byte[] data)
+{
+    await Task.Run(() =>
+    {
+        // 后台处理数据
+        ProcessData(data);
+    });
+    
+    // 更新 UI（必须在主线程）
+    this.Invoke(new Action(() =>
+    {
+        UpdateUI();
+    }));
+}
+
+// 或使用后台工作线程
+BackgroundWorker worker = new BackgroundWorker();
+worker.DoWork += (s, e) => ProcessData((byte[])e.Argument);
+worker.RunWorkerCompleted += (s, e) => UpdateUI();
+worker.RunWorkerAsync(data);
+```
+
+### **Q5: GRBL 命令响应慢**
+
+**原因**：串口缓冲区配置不当
+
+**解决方案**：
+```csharp
+// 调整读写超时时间
+serialPort.ReadTimeout = 500;      // 减少等待时间
+serialPort.WriteTimeout = 500;
+
+// 增加缓冲区大小
+serialPort.ReceivedBytesThreshold = 1024;
+serialPort.ReadBufferSize = 4096;  // 4KB
+serialPort.WriteBufferSize = 4096;
+```
+
+### **Q6: 如何在多个地方监听串口数据**
+
+**原因**：需要解耦不同的数据处理逻辑
+
+**解决方案**：使用观察者模式
+```csharp
+// 发布者
+public class SerialPort Service
+{
+    public event EventHandler<DataReceivedEventArgs> DataReceived;
+    
+    private void OnDataReceived(byte[] data)
+    {
+        DataReceived?.Invoke(this, new DataReceivedEventArgs { Data = data });
+    }
+}
+
+// 订阅者1：UI 更新
+serialService.DataReceived += (s, e) => UpdateUI(e.Data);
+
+// 订阅者2：数据处理
+serialService.DataReceived += (s, e) => ProcessData(e.Data);
+
+// 订阅者3：文件保存
+serialService.DataReceived += (s, e) => SaveToFile(e.Data);
+```
+
+### **Q7: 如何调试 GRBL 通信**
+
+**推荐工具**：
+```
+1. 带有日志功能的串口工具
+   - SerialPortMonitor
+   - COM Port Data Monitor
+   - Tera Term
+
+2. 在代码中添加调试日志
+   Debug.WriteLine($"Received: {data}");
+   
+3. 使用 Fiddler 或类似工具捕获通信
+
+4. 实现自定义日志系统
+   public class Logger
+   {
+       public static void Log(string message)
+       {
+           File.AppendAllText("debug.log", 
+               $"{DateTime.Now}: {message}\n");
+       }
+   }
+```
+
+### **Q8: 项目转换为 .NET 6 或更高版本**
+
+**步骤**：
+```xml
+<!-- 修改 .csproj 文件 -->
+<TargetFramework>net6.0-windows</TargetFramework>
+<UseWindowsForms>true</UseWindowsForms>
+
+<!-- 运行以下命令 -->
+dotnet migrate
+dotnet build
+```
+
+### **Q9: 如何添加配置文件支持**
+
+**步骤**：
+```bash
+# 安装 Configuration 包
+Install-Package Microsoft.Extensions.Configuration
+Install-Package Microsoft.Extensions.Configuration.Json
+
+# 创建 appsettings.json
+{
+  "Serial": {
+    "DefaultPort": "COM1",
+    "DefaultBaudRate": 115200,
+    "Encoding": "UTF-8"
+  }
+}
+```
+
+```csharp
+// 加载配置
+var config = new ConfigurationBuilder()
+    .AddJsonFile("appsettings.json")
+    .Build();
+
+string port = config["Serial:DefaultPort"];
+int baudRate = int.Parse(config["Serial:DefaultBaudRate"]);
+```
+
+### **Q10: 如何为项目添加单元测试**
+
+**步骤**：
+```bash
+# 创建测试项目
+dotnet new mstest -n grbloxy.Tests
+cd grbloxy.Tests
+dotnet add reference ../grbloxy/grbloxy.csproj
+
+# 编写测试
+[TestClass]
+public class SerialPortServiceTests
+{
+    [TestMethod]
+    public void TestOpenPort()
+    {
+        // Arrange
+        var service = new SerialPortService();
+        var settings = new SerialSettings { PortName = "COM1", BaudRate = 9600 };
+        
+        // Act
+        bool result = service.Open(settings);
+        
+        // Assert
+        Assert.IsTrue(result);
+    }
+}
+```
+
+---
+
+## 📚 **学习资源**
+
+### **推荐书籍**
+- 《C# 9.0 in a Nutshell》- Joseph Albahari
+- 《CLR via C#》- Jeffrey Richter
+- 《Windows Forms 编程精解》
+
+### **在线资源**
+- Microsoft 官方文档：https://docs.microsoft.com/dotnet
+- Stack Overflow：https://stackoverflow.com (标签：C#, Windows-Forms)
+- GitHub：搜索 CNC、GRBL 相关项目
+
+### **相关标准和协议**
+- GRBL 官方文档：https://github.com/grbl/grbl/wiki
+- G-code 标准：ISO 6983
+- RS-232 串口标准
+
+---
+
+## 🔄 **增强与扩展建议**
+
+### **功能扩展**
+
+1. **数据可视化**
+   ```csharp
+   // 集成 OxyPlot 或 LiveCharts
+   Install-Package OxyPlot.WindowsForms
+   // 实时绘制运动轨迹
+   ```
+
+2. **实验数据管理**
+   ```csharp
+   // 使用 SQLite 存储
+   Install-Package System.Data.SQLite
+   ```
+
+3. **Web 界面**
+   ```csharp
+   // 考虑迁移到 ASP.NET Core
+   Host serial service in background
+   Provide REST API
+   ```
+
+4. **远程控制**
+   ```csharp
+   // 通过网络远程控制
+   Install-Package gRPC
+   ```
+
+### **性能优化**
+
+- 使用 SerialPortStream 替代官方 SerialPort（性能提升 10 倍）
+- 实现异步 I/O 操作
+- 使用对象池减少 GC 压力
+- 优化缓冲区管理
+
+### **代码质量**
+
+- 添加单元测试覆盖
+- 使用代码分析工具（ReSharper、StyleCop）
+- 实现日志系统
+- 添加 API 文档注释
+
+---
+
+## 📞 **技术支持与联系**
+
+如有问题或建议，请：
+
+1. 检查常见问题（FAQ）
+2. 查阅项目文档
+3. 在 GitHub Issues 提交问题
+4. 联系技术支持团队
+
+---
+
+**最后更新**：2026年3月25日  
+**文档版本**：2.0  
+**维护者**：地大实验室
+        Assert.IsTrue(result);
+    }
+}
+```
+
+---
+
+## 📚 **学习资源**
+
+### **推荐书籍**
+- 《C# 9.0 in a Nutshell》- Joseph Albahari
+- 《CLR via C#》- Jeffrey Richter
+- 《Windows Forms编程精解》
+
+### **在线资源**
+- Microsoft 官方文档：https://docs.microsoft.com/dotnet
+- Stack Overflow：https://stackoverflow.com (标签：C#, Windows-Forms)
+- GitHub：搜索 CNC、GRBL 相关项目
+
+### **相关标准和协议**
+- GRBL 官方文档：https://github.com/grbl/grbl/wiki
+- G-code 标准：ISO 6983
+- RS-232 串口标准
+
+---
+
+## 🔄 **增强与扩展建议**
+
+### **功能扩展**
+
+1. **数据可视化**
+   ```csharp
+   // 集成 OxyPlot 或 LiveCharts
+   Install-Package OxyPlot.WindowsForms
+   // 实时绘制运动轨迹
+   ```
+
+2. **实验数据管理**
+   ```csharp
+   // 使用 SQLite 存储
+   Install-Package System.Data.SQLite
+   ```
+
+3. **Web 界面**
+   ```csharp
+   // 考虑迁移到 ASP.NET Core
+   Host serial service in background
+   Provide REST API
+   ```
+
+4. **远程控制**
+   ```csharp
+   // 通过网络远程控制
+   Install-Package gRPC
+   ```
+
+### **性能优化**
+
+- 使用 SerialPortStream 替代官方 SerialPort（性能提升 10 倍）
+- 实现异步 I/O 操作
+- 使用对象池减少 GC 压力
+- 优化缓冲区管理
+
+### **代码质量**
+
+- 添加单元测试覆盖
+- 使用代码分析工具（ReSharper、StyleCop）
+- 实现日志系统
+- 添加 API 文档注释
+
+---
+
+## 📞 **技术支持与联系**
+
+如有问题或建议，请：
+
+1. 检查常见问题（FAQ）
+2. 查阅项目文档
+3. 在 GitHub Issues 提交问题
+4. 联系技术支持团队
+
+---
+
+**最后更新**：2026年3月25日  
+**文档版本**：2.0  
+**维护者**：地大实验室
+
+**需要文档**：
+```
+📄 用户手册
+├── 安装指南
+├── 快速开始
+├── 功能说明
+└── 故障排查
+
+📄 开发者文档
+├── 架构设计
+├── API 文档
+├── 编码规范
+└── 扩展指南
+```
+
+#### **8.2 版本管理**
+
+**使用 Git**：
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git tag -a v1.0 -m "Release v1.0"
+```
+
+---
+
+## 🚀 **使用工作流**
+
+```
+应用启动 (Program.cs)
+    ↓
+加载 UI (Form1)
+    ↓
+初始化编码和显示模式
+    ↓
+建立串口连接
+    ↓
+监听串口数据 (Port_DataReceived)
+    ↓
+接收、解析、显示数据
+    ↓
+（可选）发送 GRBL 命令 (Serial_Commands.cs)
+    ↓
+运动控制和数据采集
+    ↓
+保存实验数据 (ScanData/)
+```
+
+---
+
+## 💾 **编译输出说明**
+
+### **Debug 配置** (`bin/Debug/`)
+```
+地大实验模拟静电场.exe           # 主程序（调试版）
+地大实验模拟静电场.exe.config   # 应用配置
+地大实验模拟静电场.exe.manifest  # 程序清单
+RJCP.SerialPortStream.xml        # 串口库 XML 文档
+ScanData/                         # 数据输出目录
+```
+
+### **Release 配置** (`bin/Release/`)
+```
+优化的发行版本（更小、更快）
+```
+
+### **编译中间文件** (`obj/`)
+```
+grbloxy.Form1.resources          # 编译的窗体资源
+grbloxy.Properties.Resources     # 编译的属性资源
+grbloxy.csproj.FileListAbsolute  # 编译文件列表
+```
+
+---
+
+## 🔧 **技术栈**
+
+| 技术 | 版本 | 用途 |
+|------|------|------|
+| **.NET Framework** | 4.8 | 应用框架 |
+| **C#** | 最新 | 编程语言 |
+| **Windows Forms** | 依赖 | UI 框架 |
+| **SerialPortStream** | 2.1.2 | 串口通信 |
+| **ZenCNC.STEAM** | 0.1.7 | CNC 可视化控件 |
+| **Visual Studio** | 2019+ | 开发工具 |
+
+---
+
+## 📊 **项目状态说明**
+
+| 模块 | 状态 | 说明 |
+|------|------|------|
+| ✅ UI 框架 | 完成 | 基本界面已实现 |
+| ✅ 串口通信 | 完成 | 数据接收发送已实现 |
+| ✅ 事件处理 | 完成 | 数据驱动架构已完成 |
+| ⚠️ GRBL 命令 | 待完善 | 需要具体的命令实现 |
+| ⚠️ 数据处理 | 待完善 | 需要具体的分析算法 |
+| ⚠️ 实验逻辑 | 待完善 | 需要特定实验流程 |
+
+---
+
+## 🔗 **相关资源**
+
+- **GRBL 文档**：https://github.com/grbl/grbl/wiki
+- **SerialPortStream**：https://github.com/jcurl/SerialPortStream
+- **ZenCNC**：CNC 图形库（闭源）
+
+---
+
+## 📝 **构建说明**
+
+### 前置要求
+- Visual Studio 2019 或更高版本
+- .NET Framework 4.8
+- NuGet 包管理器
+
+### 构建步骤
+```bash
+1. 打开 grbloxy.sln 或 grbloxy.slnx
+2. 还原 NuGet 包：dotnet restore
+3. 构建项目：Ctrl+Shift+B (VS) 或 dotnet build
+4. 运行程序：F5 (Debug) 或 Ctrl+F5 (Release)
+```
+
+### 发布
+```bash
+dotnet publish -c Release -o ./publish
+```
+
+---
+
+## 🐛 **已知问题**
+
+- ⚠️ `GrblCommands.cs` 和 `grbl.cs` 为空壳实现
+- ⚠️ 数据显示模式选择（十六进制、二进制）需完善显示逻辑
+- ⚠️ 缺少异常处理和日志记录
+
+---
+
+## 🔮 **后续开发方向**
+
+1. **完善 GRBL 命令库**
+   - 实现标准 GRBL 指令 ($xx 参数设置)
+   - 实现 G-code 解析和下发
+
+2. **增强数据处理**
+   - 数据实时分析
+   - 图表展示
+   - 数据导出功能
+
+3. **改进用户体验**
+   - 连接状态指示
+   - 实时日志窗口
+   - 参数配置面板
+
+4. **增加测试覆盖**
+   - 单元测试
+   - 集成测试
+   - 难度测试
+
+5. **性能优化**
+   - 缓冲管理优化
+   - 线程并发优化
+   - 内存泄漏检查
+
+---
+
+## 👥 **开发者信息**
+
+**项目名称**：地大实验模拟静电场控制系统  
+**版本**：1.2  
+**开发语言**：C# (.NET Framework 4.8)  
+**项目类型**：Windows Forms 桌面应用  
+
+---
+
+## 📄 **许可证**
+
+[待确定]
+
+---
+
+**最后更新**：2026年3月25日  
+**文档版本**：1.0
